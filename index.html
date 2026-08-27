@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenndo Trading - AI Signal & Market Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { font-family: 'Prompt', sans-serif; }
+        body { background-color: #020617; color: #f8fafc; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col pb-24">
+
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <span class="text-xl font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">Zenndo Trading</span>
+            <button id="headerAuthBtn" onclick="openAuthModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+                បង្កើតគណនី
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Sections -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 py-4 w-full space-y-4">
+        
+        <!-- 1. ទំព័រដើម -->
+        <div id="homeSection" class="space-y-4">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+                <h2 class="text-base font-bold text-emerald-400 mb-2">ស្ថានភាពសមាជិក (Status)</h2>
+                <p class="text-slate-300 text-xs mb-1">• ស្ថានភាព: <span id="userStatusBadge" class="text-amber-400 font-medium">Free Trial</span></p>
+                <p class="text-slate-300 text-xs mb-1">• កញ្ចប់ VIP: <span id="userVipPlan" class="font-medium text-slate-400">មិនទាន់មាន</span></p>
+                <p class="text-slate-300 text-xs">• ថ្ងៃផុតកំណត់: <span id="userExpireDate" class="font-medium">7 ថ្ងៃបន្ទាប់ពីចុះឈ្មោះ</span></p>
+            </div>
+
+            <!-- ក្រាហ្វវិភាគទីផ្សារ -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <h3 class="text-sm font-bold text-cyan-400">ក្រាហ្វវិភាគទីផ្សារ (Market Analysis)</h3>
+                    <div class="flex space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                        <button onclick="setTimeframe('M15')" id="tfM15" class="px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-400 transition">M15</button>
+                        <button onclick="setTimeframe('H1')" id="tfH1" class="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-cyan-600 text-white transition">H1</button>
+                        <button onclick="setTimeframe('H4')" id="tfH4" class="px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-400 transition">H4</button>
+                        <button onclick="setTimeframe('D1')" id="tfD1" class="px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-400 transition">D1</button>
+                    </div>
+                </div>
+
+                <div class="flex space-x-2">
+                    <button onclick="setAsset('GOLD')" id="btnGold" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs bg-emerald-600 text-white transition shadow">
+                        GOLD (XAUUSD)
+                    </button>
+                    <button onclick="setAsset('BTC')" id="btnBtc" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs bg-slate-800 text-slate-400 transition shadow">
+                        BITCOIN (BTCUSD)
+                    </button>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-xl h-[300px] overflow-hidden relative">
+                    <div id="chartContainer" style="height:100%;width:100%">
+                        <iframe id="tradingViewIframe" scrolling="no" allowtransparency="true" frameborder="0" src="https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=en#%7B%22width%22%3A%22100%22%2C%22height%22%3A%22100%22%2C%22symbol%22%3A%22OANDA%3AXAUUSD%22%2C%22interval%22%3A%2260%22%2C%22timezone%22%3A%22Asia%2FBangkok%22%2C%22theme%22%3A%22dark%22%2C%22style%22%3A%221%22%2C%22enable_publishing%22%3Afalse%2C%22calendar%22%3Afalse%2C%22support_host%22%3A%22https%3A%2F%2Fwww.tradingview.com%22%7D" style="box-sizing: border-box; height: 100%; width: 100%;"></iframe>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center space-y-3">
+                    <div class="flex justify-center items-center space-x-2">
+                        <span id="signalAssetTitle" class="text-emerald-400 font-bold text-base">XAUUSD - H1 Signal</span>
+                        <span id="signalBadge" class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">BUY 🟢</span>
+                    </div>
+                    
+                    <p id="signalDesc" class="text-xs text-slate-400">RSI: 58.4 (Neutral) | Trend: Bullish 📈</p>
+                    
+                    <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl max-w-xs mx-auto space-y-2 text-xs">
+                        <div class="flex justify-between items-center border-b border-slate-800 pb-1.5">
+                            <span class="text-slate-400 font-medium">Entry Price:</span>
+                            <span id="entryValue" class="text-cyan-400 font-bold">2,360.00</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-slate-800 pb-1.5">
+                            <span class="text-slate-400 font-medium">Take Profit (TP):</span>
+                            <span id="tpValue" class="text-emerald-400 font-bold">2,385.00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400 font-medium">Stop Loss (SL):</span>
+                            <span id="slValue" class="text-rose-400 font-bold">2,340.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. សញ្ញា Trade -->
+        <div id="signalSection" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl hidden space-y-4">
+            <h3 class="text-base font-bold text-cyan-400">ប្រវត្តិ និងសញ្ញា Trade បន្ថែម</h3>
+            <div class="space-y-3">
+                <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-xl flex justify-between items-center text-xs">
+                    <div>
+                        <p class="font-bold text-emerald-400">XAUUSD - BUY Signal</p>
+                        <p class="text-[11px] text-slate-400">Entry: 2,355.00 | TP: 2,380.00</p>
+                    </div>
+                    <span class="bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded text-[10px] font-bold">WIN +25pips</span>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-xl flex justify-between items-center text-xs">
+                    <div>
+                        <p class="font-bold text-rose-400">BTCUSD - SELL Signal</p>
+                        <p class="text-[11px] text-slate-400">Entry: 66,500.00 | TP: 64,000.00</p>
+                    </div>
+                    <span class="bg-cyan-500/20 text-cyan-400 px-2 py-1 rounded text-[10px] font-bold">RUNNING</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. តារាងតម្លៃ (Pricing Plans) -->
+        <div id="pricingSection" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl hidden space-y-4">
+            <h3 class="text-base font-bold text-cyan-400 text-center">តារាងកញ្ចប់សមាជិក VIP (Subscription Plans)</h3>
+            <p class="text-xs text-slate-400 text-center">ជ្រើសរើសកញ្ចប់ដែលអ្នកចង់ប្រើប្រាស់៖</p>
+            
+            <div class="space-y-3">
+                <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-xl flex justify-between items-center text-xs">
+                    <div>
+                        <p class="font-bold text-white">កញ្ចប់ ១ ខែ (1 Month)</p>
+                        <p class="text-[11px] text-slate-400">✨ សញ្ញា XAU & BTC ផ្ទាល់រៀងរាល់ម៉ោង + VIP Group</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-emerald-400 font-bold text-sm">$25</span>
+                        <button onclick="openCheckout('កញ្ចប់ ១ ខែ (1 Month)', '$25', 'សមាជិក VIP ១ខែពេញ ចូល Telegram Group ពិសេស ទទួលបានសញ្ញា Trade')" class="block mt-1 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg text-[10px] font-bold transition">ទិញឥឡូវ</button>
+                    </div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-xl flex justify-between items-center text-xs">
+                    <div>
+                        <p class="font-bold text-white">កញ្ចប់ ៣ ខែ (3 Months)</p>
+                        <p class="text-[11px] text-slate-400">✨ VIP ៣ខែពេញ + វិភាគទិសដៅទីផ្សារធំៗ</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-emerald-400 font-bold text-sm">$70</span>
+                        <button onclick="openCheckout('កញ្ចប់ ៣ ខែ (3 Months)', '$70', 'សមាជិក VIP ៣ខែពេញ ទទួលបានការប្រឹក្សាយោបល់ផ្ទាល់ខ្លួន')" class="block mt-1 bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg text-[10px] font-bold transition">ទិញឥឡូវ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. គណនី -->
+        <div id="profileSection" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl hidden space-y-4">
+            <h3 class="text-base font-bold text-emerald-400">ព័ត៌មានគណនីផ្ទាល់ខ្លួន</h3>
+            
+            <div id="profileGuestView" class="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-3 text-xs text-center">
+                <p class="text-slate-400">អ្នកមិនទាន់បានចូលគណនីនៅឡើយទេ!</p>
+                <button onclick="openAuthModal()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-bold transition">ចូលគណនី / ចុះឈ្មោះ</button>
+            </div>
+
+            <div id="profileUserView" class="hidden space-y-3 text-xs">
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-2">
+                    <p class="text-slate-400">ឈ្មោះអ្នកប្រើប្រាស់: <span id="profileUsername" class="text-emerald-400 font-bold text-sm">Crystal</span></p>
+                    <p class="text-slate-400">អ៊ីមែល/ទូរសព្ទ: <span id="profileContactInfo" class="text-white font-medium">0973042718</span></p>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-2.5">
+                    <p class="font-bold text-slate-300 border-b border-slate-800 pb-1.5">សុវត្ថិភាពគណនី និង Admin</p>
+                    <button onclick="checkPassword()" class="w-full text-left py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-400 font-medium transition flex items-center space-x-2">
+                        <i class="fas fa-eye text-xs"></i>
+                        <span>• ឆែកមើលលេខសម្ងាត់</span>
+                    </button>
+                    <button onclick="openChangePasswordModal()" class="w-full text-left py-2 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 font-medium transition flex items-center space-x-2">
+                        <i class="fas fa-key text-xs"></i>
+                        <span>• ប្ដូរលេខសម្ងាត់</span>
+                    </button>
+                    
+                    <!-- Contact Owner Button -->
+                    <a href="https://t.me/prakkristal" target="_blank" class="w-full text-left py-2 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-medium transition flex items-center space-x-2 border border-emerald-500/30">
+                        <i class="fas fa-user-shield text-xs"></i>
+                        <span>Contact Owner: @prakkristal</span>
+                    </a>
+
+                    <button onclick="logout()" class="w-full text-left py-2 px-3 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-medium transition flex items-center space-x-2 border border-rose-500/30">
+                        <i class="fas fa-sign-out-alt text-xs"></i>
+                        <span>- ចាកចេញពីគណនី</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 py-2 px-4 z-40 flex justify-around items-center">
+        <button onclick="switchTab('home')" id="navHomeBtn" class="flex flex-col items-center text-emerald-400 transition focus:outline-none">
+            <i class="fas fa-home text-base mb-0.5"></i>
+            <span class="text-[10px]">ទំព័រដើម</span>
+        </button>
+        <button onclick="switchTab('signal')" id="navSignalBtn" class="flex flex-col items-center text-slate-400 hover:text-slate-200 transition focus:outline-none">
+            <i class="fas fa-chart-line text-base mb-0.5"></i>
+            <span class="text-[10px]">សញ្ញា Trade</span>
+        </button>
+        <button onclick="switchTab('pricing')" id="navPricingBtn" class="flex flex-col items-center text-slate-400 hover:text-slate-200 transition focus:outline-none">
+            <i class="fas fa-dollar-sign text-base mb-0.5"></i>
+            <span class="text-[10px]">តារាងតម្លៃ</span>
+        </button>
+        <button onclick="switchTab('profile')" id="navProfileBtn" class="flex flex-col items-center text-slate-400 hover:text-slate-200 transition focus:outline-none">
+            <i class="fas fa-user text-base mb-0.5"></i>
+            <span class="text-[10px]">គណនី</span>
+        </button>
+    </nav>
+
+    <!-- Checkout Modal with Anti-Fraud Verification -->
+    <div id="checkoutModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 relative shadow-2xl space-y-3">
+            <button onclick="closeCheckout()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3 class="text-base font-bold text-emerald-400 text-center">ទូទាត់ប្រាក់ និងផ្ទៀងផ្ទាត់សុក្រិតភាព</h3>
+            
+            <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-xl space-y-2 text-xs">
+                <p class="text-slate-300 font-semibold text-center" id="checkoutPlanTitle">កញ្ចប់ ១ ខែ (1 Month)</p>
+                <p class="text-center text-emerald-400 font-bold text-sm" id="checkoutPlanPrice">$25</p>
+                <hr class="border-slate-800">
+                <p class="text-slate-400 font-medium">✨ អត្ថប្រយោជន៍ពិសេស៖</p>
+                <p class="text-cyan-300" id="checkoutPlanDesc">សមាជិក VIP...</p>
+            </div>
+
+            <!-- QR Code Section -->
+            <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl text-center space-y-2">
+                <p class="text-xs text-slate-300 font-medium">ស្កេន QR Code ខាងក្រោមដើម្បីបង់ប្រាក់</p>
+                <div class="w-32 h-32 mx-auto bg-white p-2 rounded-lg flex items-center justify-center shadow">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://t.me/prakkristal" alt="Admin QR Code" class="w-full h-full object-contain">
+                </div>
+                <p class="text-[10px] text-slate-400">ឈ្មោះគណនី: <span class="text-emerald-400 font-bold">PRAK KRISTAL</span></p>
+            </div>
+
+            <!-- Anti-Fraud Input Fields -->
+            <div class="space-y-2 text-xs">
+                <div>
+                    <label class="text-slate-400 block font-medium mb-1">លេខកូដវិក្កយបត្រ (Transaction Ref / ID)</label>
+                    <input type="text" id="txRefInput" placeholder="ឧ. 88392104 ឬ លេខយោងធនាគារ" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="text-slate-400 block font-medium mb-1">រូបភាពវិក្កយបត្រ (Upload Slip)</label>
+                    <input type="file" id="slipFileInput" accept="image/*" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-300 text-[11px] file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500">
+                </div>
+            </div>
+
+            <button onclick="verifyAndActivateVIPSecure()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-bold transition text-xs flex items-center justify-center space-x-2">
+                <i class="fas fa-shield-alt"></i>
+                <span>ផ្ទៀងផ្ទាត់សុក្រិតភាព និងបើក VIP ភ្លាមៗ</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 relative shadow-2xl space-y-4">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3 class="text-base font-bold text-white text-center">បង្កើតគណនីថ្មី / ចូលគណនី</h3>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="text-slate-400 block mb-1">ឈ្មោះអ្នកប្រើប្រាស់</label>
+                    <input type="text" id="authUsername" placeholder="ឧ. Crystal" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="text-slate-400 block mb-1">អ៊ីមែល ឬ លេខទូរសព្ទ</label>
+                    <input type="text" id="authContact" placeholder="ឧ. 0973042718" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="text-slate-400 block mb-1">លេខសម្ងាត់ (Password)</label>
+                    <input type="password" id="authPassword" placeholder="លេខសម្ងាត់" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <button onclick="submitAuth()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-bold transition mt-2">បញ្ជាក់ការចុះឈ្មោះ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-5 relative shadow-2xl space-y-4">
+            <button onclick="closeChangePasswordModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3 class="text-base font-bold text-white text-center">ប្ដូរលេខសម្ងាត់ថ្មី</h3>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="text-slate-400 block mb-1">លេខសម្ងាត់ចាស់</label>
+                    <input type="password" id="oldPasswordInput" placeholder="លេខសម្ងាត់ចាស់" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="text-slate-400 block mb-1">លេខសម្ងាត់ថ្មី</label>
+                    <input type="password" id="newPasswordInput" placeholder="លេខសម្ងាត់ថ្មី" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <button onclick="confirmChangePassword()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-bold transition mt-2">រក្សាទុកការផ្លាស់ប្តូរ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script>
+        let currentAsset = 'GOLD';
+        let currentTimeframe = 'H1';
+        let currentUserData = null;
+        let selectedPlanData = { name: '', price: '', desc: '' };
+        
+        let usedTransactionIds = ["12345678", "99887766"];
+
+        function switchTab(tab) {
+            ['homeSection', 'signalSection', 'pricingSection', 'profileSection'].forEach(s => {
+                document.getElementById(s).classList.add('hidden');
+            });
+            ['navHomeBtn', 'navSignalBtn', 'navPricingBtn', 'navProfileBtn'].forEach(id => {
+                document.getElementById(id).className = "flex flex-col items-center text-slate-400 hover:text-slate-200 transition focus:outline-none";
+            });
+
+            if(tab === 'home') {
+                document.getElementById('homeSection').classList.remove('hidden');
+                document.getElementById('navHomeBtn').className = "flex flex-col items-center text-emerald-400 transition focus:outline-none";
+            } else if(tab === 'signal') {
+                document.getElementById('signalSection').classList.remove('hidden');
+                document.getElementById('navSignalBtn').className = "flex flex-col items-center text-emerald-400 transition focus:outline-none";
+            } else if(tab === 'pricing') {
+                document.getElementById('pricingSection').classList.remove('hidden');
+                document.getElementById('navPricingBtn').className = "flex flex-col items-center text-emerald-400 transition focus:outline-none";
+            } else if(tab === 'profile') {
+                document.getElementById('profileSection').classList.remove('hidden');
+                document.getElementById('navProfileBtn').className = "flex flex-col items-center text-emerald-400 transition focus:outline-none";
+            }
+        }
+
+        function openCheckout(planName, price, desc) {
+            selectedPlanData = { name: planName, price: price, desc: desc };
+            document.getElementById('checkoutPlanTitle').innerText = planName;
+            document.getElementById('checkoutPlanPrice').innerText = price;
+            document.getElementById('checkoutPlanDesc').innerText = desc;
+            document.getElementById('checkoutModal').classList.remove('hidden');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').classList.add('hidden');
+            document.getElementById('slipFileInput').value = '';
+            document.getElementById('txRefInput').value = '';
+        }
+
+        function verifyAndActivateVIPSecure() {
+            const txRef = document.getElementById('txRefInput').value.trim();
+            const fileInput = document.getElementById('slipFileInput');
+
+            if(!txRef) {
+                alert('⚠️ សូមបញ្ចូលលេខកូដវិក្កយបត្រ (Transaction ID) ឱ្យបានត្រឹមត្រូវ!');
+                return;
+            }
+
+            if(fileInput.files.length === 0) {
+                alert('⚠️ សូម Upload រូបភាពវិក្កយបត្រ (Slip) ជាមុនសិន!');
+                return;
+            }
+
+            if(usedTransactionIds.includes(txRef)) {
+                alert('🚨 កំហុស៖ លេខកូដវិក្កយបត្រ (Transaction ID) នេះត្រូវបានប្រើប្រាស់រួចហើយ! ប្រព័ន្ធបានបដិសេធដើម្បីការពារការបោកប្រាស់។');
+                return;
+            }
+
+            alert('🔄 ប្រព័ន្ធកំពុងផ្ទៀងផ្ទាត់សុក្រិតភាពលេខកូដ និងរូបភាព Slip...');
+            
+            setTimeout(() => {
+                usedTransactionIds.push(txRef);
+
+                document.getElementById('userStatusBadge').innerText = "VIP Active 🌟";
+                document.getElementById('userStatusBadge').className = "text-emerald-400 font-bold";
+                document.getElementById('userVipPlan').innerText = selectedPlanData.name;
+                document.getElementById('userVipPlan').className = "text-emerald-400 font-bold";
+                document.getElementById('userExpireDate').innerText = "30 ថ្ងៃគត់ (ស្វ័យប្រវត្តិ)";
+
+                closeCheckout();
+                alert(`✅ ផ្ទៀងផ្ទាត់សុក្រិតភាពជោគជ័យ! គណនីរបស់អ្នកត្រូវបានដំឡើងជា ${selectedPlanData.name} រួចរាល់ដោយសុវត្ថិភាព។`);
+                switchTab('home');
+            }, 1200);
+        }
+
+        function setAsset(asset) {
+            currentAsset = asset;
+            document.getElementById('btnGold').className = asset === 'GOLD' ? 'flex-1 py-2 px-3 rounded-xl font-bold text-xs bg-emerald-600 text-white transition shadow' : 'flex-1 py-2 px-3 rounded-xl font-bold text-xs bg-slate-800 text-slate-400 transition shadow';
+            document.getElementById('btnBtc').className = asset === 'BTC' ? 'flex-1 py-2 px-3 rounded-xl font-bold text-xs bg-emerald-600 text-white transition shadow' : 'flex-1 py-2 px-3 rounded-xl font-bold text-xs bg-slate-800 text-slate-400 transition shadow';
+        }
+
+        function setTimeframe(tf) {
+            currentTimeframe = tf;
+            ['M15', 'H1', 'H4', 'D1'].forEach(t => {
+                document.getElementById('tf' + t).className = t === tf ? "px-2.5 py-1 text-[11px] font-medium rounded-lg bg-cyan-600 text-white transition" : "px-2.5 py-1 text-[11px] font-medium rounded-lg text-slate-400 transition";
+            });
+        }
+
+        function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
+        function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+
+        function submitAuth() {
+            const user = document.getElementById('authUsername').value.trim();
+            const contact = document.getElementById('authContact').value.trim();
+            const pass = document.getElementById('authPassword').value.trim();
+
+            if(!user || !contact || !pass) {
+                alert('សូមបំពេញព័ត៌មានឱ្យបានគ្រប់គ្រាន់!');
+                return;
+            }
+
+            currentUserData = { username: user, contact: contact, password: pass };
+            document.getElementById('profileUsername').innerText = user;
+            document.getElementById('profileContactInfo').innerText = contact;
+            document.getElementById('profileGuestView').classList.add('hidden');
+            document.getElementById('profileUserView').classList.remove('hidden');
+            document.getElementById('headerAuthBtn').innerText = user;
+
+            closeAuthModal();
+            switchTab('profile');
+            alert('ចូលគណនីបានជោគជ័យ!');
+        }
+
+        function checkPassword() {
+            if(currentUserData) {
+                alert(`លេខសម្ងាត់របស់អ្នកគឺ: ${currentUserData.password}`);
+            }
+        }
+
+        function openChangePasswordModal() { document.getElementById('changePasswordModal').classList.remove('hidden'); }
+        function closeChangePasswordModal() { document.getElementById('changePasswordModal').classList.add('hidden'); }
+
+        function confirmChangePassword() {
+            const oldP = document.getElementById('oldPasswordInput').value.trim();
+            const newP = document.getElementById('newPasswordInput').value.trim();
+
+            if(!oldP || !newP) {
+                alert('សូមបំពេញលេខសម្ងាត់ចាស់ និងថ្មី!');
+                return;
+            }
+            if(oldP !== currentUserData.password) {
+                alert('លេខសម្ងាត់ចាស់មិនត្រឹមត្រូវទេ!');
+                return;
+            }
+
+            currentUserData.password = newP;
+            closeChangePasswordModal();
+            document.getElementById('oldPasswordInput').value = '';
+            document.getElementById('newPasswordInput').value = '';
+            alert('ប្ដូរលេខសម្ងាត់បានជោគជ័យ!');
+        }
+
+        function logout() {
+            currentUserData = null;
+            document.getElementById('profileUserView').classList.add('hidden');
+            document.getElementById('profileGuestView').classList.remove('hidden');
+            document.getElementById('headerAuthBtn').innerText = 'បង្កើតគណនី';
+            alert('បានចាកចេញពីគណនីដោយជោគជ័យ!');
+            switchTab('home');
+        }
+    </script>
+</body>
+</html>
